@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 698" role="img" aria-labelledby="title description">
+  <title id="title">One report at two depths</title>
+  <desc id="description">The report includes a changes section. At depth one the log command stays literal. At depth two only Faster imports. replaces that command. The surrounding lines keep their positions.</desc>
+  <style>
+    text { font: 18px sans-serif; fill:#183044 }
+    .code { font: 18px monospace }
+    .label { font: bold 15px sans-serif; letter-spacing:1.5px; fill:#426073 }
+    .file { font: bold 19px monospace }
+    .muted { fill:#486178 }
+    .wire { fill:none; stroke:#526d85; stroke-width:2.5; marker-end:url(#arrow) }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z" fill="#526d85"/>
+    </marker>
+  </defs>
+  <rect width="640" height="698" rx="18" fill="#f3f6fa"/>
+  <text x="30" y="35" class="label">YOINK  /  INCLUSION DEPTH</text>
+  <text x="30" y="73" style="font:bold 28px sans-serif">Which line changes?</text>
+  <rect x="28" y="97" width="584" height="101" rx="12" fill="#16344a"/>
+  <text class="file" x="48" y="130" style="fill:white">report.txt</text>
+  <text class="label" x="588" y="130" text-anchor="end" style="fill:#b9daef">ROOT</text>
+  <text class="code" x="48" y="171" style="fill:#92f2de">.yoink parts/changes.txt</text>
+  <path class="wire" d="M60 198V231"/>
+  <rect x="28" y="235" width="584" height="111" rx="12" fill="#fff" stroke="#92acc6"/>
+  <text class="file" x="48" y="268">parts/changes.txt</text>
+  <text class="label" x="588" y="268" text-anchor="end">LEVEL 1</text>
+  <text class="code" x="48" y="302">Changes</text>
+  <text class="code" x="48" y="327" style="fill:#85421a">.yoink ../log.txt /BEGIN/,/END/</text>
+  <path class="wire" d="M60 346V379"/>
+  <text x="85" y="371" class="muted">Follow only at depth 2 or beyond</text>
+  <rect x="28" y="383" width="584" height="91" rx="12" fill="#fff" stroke="#92acc6"/>
+  <text class="file" x="48" y="416">log.txt</text>
+  <text class="label" x="588" y="416" text-anchor="end">LEVEL 2</text>
+  <text class="code" x="48" y="452" style="fill:#006655">Faster imports.</text>
+  <text x="588" y="452" text-anchor="end" class="muted">Selected text</text>
+  <text class="label" x="30" y="518">LINE 3 IN THE FINISHED REPORT</text>
+  <rect x="28" y="536" width="584" height="58" rx="10" fill="#ffe6d9"/>
+  <text x="46" y="572" style="font-weight:bold">Depth 1</text>
+  <text x="161" y="572" class="code">.yoink ../log.txt /BEGIN/,/END/</text>
+  <rect x="28" y="605" width="584" height="58" rx="10" fill="#d6f3eb"/>
+  <text x="46" y="641" style="font-weight:bold">Depth 2</text>
+  <text x="161" y="641" class="code">Faster imports.</text>
+</svg>

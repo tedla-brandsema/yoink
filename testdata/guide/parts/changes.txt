@@ -1,0 +1,2 @@
+Changes
+.yoink ../log.txt /BEGIN/,/END/

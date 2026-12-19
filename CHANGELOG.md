@@ -2,6 +2,19 @@
 
 All notable changes to Yoink will be documented here. Releases use semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- Illustrated guides to flat and recursive inclusion, source ordering and
+  address selection, with shared CLI and Go fixtures.
+- Offline checks for published examples, local documentation links and SVGs.
+
+### Changed
+
+- The README template now uses versioned local files. The reference consolidates
+  CLI, Go, error, source resolution and budget rules.
+
 ## [0.2.0] - 2026-11-04
 
 ### Added

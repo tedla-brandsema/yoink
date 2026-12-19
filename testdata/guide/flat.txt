@@ -1,0 +1,4 @@
+Release notes
+Changes
+.yoink ../log.txt /BEGIN/,/END/
+Ready to ship.

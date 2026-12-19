@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 694" role="img" aria-labelledby="title description">
+  <title id="title">Budgeted composition preserves source order</title>
+  <desc id="description">The coordinator reserves positions A and B in the output tree and queues both commands. In this example B finishes first. Each worker result fills its own position. The final traversal emits A before B.</desc>
+  <style>
+    text { font:18px sans-serif; fill:#183044; text-anchor:middle }
+    .label { font:bold 15px sans-serif; letter-spacing:1.5px; fill:#426073 }
+    .file { font:bold 19px monospace }
+    .wire { fill:none; stroke:#526d85; stroke-width:2.5; marker-end:url(#arrow) }
+    .a { fill:#dce8f9; stroke:#88a8da }
+    .b { fill:#d6f3eb; stroke:#4a9e8a }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z" fill="#526d85"/>
+    </marker>
+  </defs>
+  <rect width="640" height="694" rx="18" fill="#f3f6fa"/>
+  <text x="30" y="35" class="label" style="text-anchor:start">YOINK  /  BUDGETED COMPOSITION</text>
+  <text x="30" y="73" style="font:bold 28px sans-serif;text-anchor:start">Fastest does not mean first</text>
+  <rect x="28" y="97" width="584" height="95" rx="12" fill="#16344a"/>
+  <text x="320" y="128" class="label" style="fill:#b9daef">COORDINATOR</text>
+  <text x="320" y="165" style="fill:white">Reserve A then B in the output tree. Queue both.</text>
+  <path class="wire" d="M168 192V236"/>
+  <path class="wire" d="M472 192V236"/>
+  <rect x="28" y="240" width="280" height="85" rx="12" class="a"/>
+  <text class="file" x="168" y="275">A · intro.txt</text>
+  <text x="168" y="303">Worker reads a long file</text>
+  <rect x="332" y="240" width="280" height="85" rx="12" class="b"/>
+  <text class="file" x="472" y="275">B · notes.txt</text>
+  <text x="472" y="303">Worker reads a short file</text>
+  <text x="320" y="365" class="label">ONE POSSIBLE COMPLETION ORDER</text>
+  <rect x="28" y="385" width="280" height="56" rx="10" fill="white" stroke="#92acc6" stroke-dasharray="6 4"/>
+  <text x="168" y="420">A still running</text>
+  <rect x="332" y="385" width="280" height="56" rx="10" class="b"/>
+  <text x="472" y="420">1 · B ready</text>
+  <path class="wire" d="M168 441V473"/>
+  <path class="wire" d="M472 441V473"/>
+  <rect x="28" y="477" width="280" height="56" rx="10" class="a"/>
+  <text x="168" y="512">2 · A ready</text>
+  <rect x="332" y="477" width="280" height="56" rx="10" class="b"/>
+  <text x="472" y="512">B stays in position</text>
+  <path class="wire" d="M168 533V576"/>
+  <path class="wire" d="M472 533V576"/>
+  <rect x="28" y="580" width="584" height="87" rx="12" fill="#16344a"/>
+  <text x="320" y="610" class="label" style="fill:#b9daef">FINAL TRAVERSAL IN SOURCE ORDER</text>
+  <text x="320" y="646" class="file" style="fill:white">A · intro    →    B · notes</text>
+</svg>

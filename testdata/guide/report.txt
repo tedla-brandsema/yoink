@@ -1,0 +1,3 @@
+Release notes
+.yoink parts/changes.txt
+Ready to ship.
