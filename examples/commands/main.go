@@ -5,6 +5,8 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
+	"strconv"
 	"strings"
 	"sync/atomic"
 
@@ -15,7 +17,7 @@ type counter struct{ calls atomic.Int64 }
 
 func (c *counter) Parse(_ string, line int, _ string) (string, error) {
 	c.calls.Add(1)
-	return fmt.Sprintf("Source line %d", line), nil
+	return "Source line " + strconv.Itoa(line), nil
 }
 
 func main() {
@@ -24,8 +26,13 @@ func main() {
 	})
 	c := new(counter)
 	yoink.RegisterParser("count", c)
-	input := strings.NewReader(".hello Ada\n.count\n.count")
-	result, err := yoink.Parse(context.Background(), input, "welcome.txt")
+	const name = "examples/commands/welcome.txt"
+	input, err := os.Open(name)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer input.Close()
+	result, err := yoink.Parse(context.Background(), input, name)
 	if err != nil {
 		log.Fatal(err)
 	}

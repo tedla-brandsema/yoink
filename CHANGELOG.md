@@ -6,6 +6,9 @@ All notable changes to Yoink will be documented here. Releases use semantic vers
 
 ### Added
 
+- A file-based Sonnet 18 cookbook with local and HTTPS sources, a Go program,
+  passage selection and a reordered reading. Custom commands now read an editable file.
+
 - Illustrated guides to flat and recursive inclusion, source ordering and
   address selection, with shared CLI and Go fixtures.
 - A checked recipe for rearranging named regions of a Go source file.

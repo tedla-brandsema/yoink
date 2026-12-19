@@ -31,13 +31,21 @@ func read(t *testing.T, path string) string {
 
 func TestPublishedPages(t *testing.T) {
 	const guide = "../testdata/guide/"
+	const sonnet = "../examples/sonnet/"
 	for _, p := range []struct {
 		template, target string
 		includes         []string
 	}{
 		{"YOINKME.md", "../README.md", []string{guide + "expanded.txt"}},
 		{"learn.tmpl", "learn.md", []string{guide + "report.txt", guide + "parts/changes.txt", guide + "flat.txt", guide + "expanded.txt", "../examples/compose/main.go"}},
-		{"cookbook.tmpl", "cookbook.md", []string{guide + "regions.txt", guide + "settings.go /START workers/,/END workers/", guide + "settings.go /START retries/,/END retries/", guide + "reordered.txt", guide + "mixed.txt", "../examples/commands/main.go", guide + "commands.txt"}},
+		{"cookbook.tmpl", "cookbook.md", []string{
+			sonnet + "quatrains.txt", sonnet + "couplet.txt", sonnet + "sonnet.txt", sonnet + "complete.txt",
+			sonnet + "main.go", sonnet + "remote.txt", sonnet + "excerpt.txt", sonnet + "selected.txt",
+			sonnet + "remix.txt", sonnet + "remixed.txt",
+			guide + "regions.txt", guide + "settings.go /START workers/,/END workers/",
+			guide + "settings.go /START retries/,/END retries/",
+			"../examples/commands/welcome.txt", "../examples/commands/main.go", guide + "commands.txt",
+		}},
 	} {
 		t.Run(p.target, func(t *testing.T) {
 			name := filepath.Join("..", ".readme", p.template)
@@ -85,9 +93,14 @@ func TestGuideCommands(t *testing.T) {
 		"../README.md": {two},
 		"learn.md":     {flat, two},
 		"cookbook.md": {
-			`printf '%s\n' '.yoink testdata/guide/log.txt /BEGIN/,/END/' | go run ./cmd/yoink`,
+			"yoink sonnet.txt",
+			"yoink -o published.txt sonnet.txt",
+			"go run ./examples/sonnet examples/sonnet/remote.txt",
+			"yoink excerpt.txt",
+			"yoink remix.txt",
 			"go run ./cmd/yoink testdata/guide/regions.txt",
-			`printf '%s\n' '.yoink testdata/guide/report.txt 3' '.yoink testdata/guide/report.txt 1' | go run ./cmd/yoink`,
+			"go run ./cmd/yoink .readme/cookbook.tmpl",
+			"go run ./examples/commands",
 		},
 	} {
 		got := commands.FindAllStringSubmatch(read(t, page), -1)
@@ -104,7 +117,7 @@ func TestGuideCommands(t *testing.T) {
 }
 
 func TestGuide(t *testing.T) {
-	// Run the real CLI and both programs from the documented working directory.
+	// Run the CLI and examples without requiring a global installation.
 	t.Chdir("..")
 	bin := filepath.Join(t.TempDir(), "yoink.exe")
 	if out, err := exec.CommandContext(t.Context(), "go", "build", "-o", bin, "./cmd/yoink").CombinedOutput(); err != nil {
@@ -147,7 +160,55 @@ func TestGuide(t *testing.T) {
 		t.Error("wrong output file contents")
 	}
 	run("", expanded, "go", "run", "./examples/compose")
+	run("", read(t, "examples/sonnet/complete.txt"), "go", "run", "./examples/sonnet")
+	run("", read(t, "examples/sonnet/selected.txt"), "go", "run", "./examples/sonnet", "examples/sonnet/excerpt.txt")
+	checkSonnet(t, bin)
+	run("", read(t, "docs/cookbook.md"), bin, ".readme/cookbook.tmpl")
 	run("", read(t, "testdata/guide/commands.txt"), "go", "run", "./examples/commands")
+}
+
+// Copy the input files so the reader's edits are safe to rehearse.
+func checkSonnet(t *testing.T, bin string) {
+	t.Helper()
+	dir := t.TempDir()
+	write := func(name, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	source := func(name string) string { return read(t, filepath.Join("examples/sonnet", name+".txt")) }
+	for _, name := range []string{"sonnet", "quatrains", "couplet", "excerpt", "stanzas", "remix"} {
+		write(name+".txt", source(name))
+	}
+	run := func(want string, args ...string) {
+		t.Helper()
+		cmd := exec.CommandContext(t.Context(), bin, args...)
+		cmd.Dir = dir
+		if got, err := cmd.CombinedOutput(); err != nil || string(got) != want {
+			t.Fatalf("%v: %v\ngot %s\nwant %s", args, err, got, want)
+		}
+	}
+	run(source("complete"), "sonnet.txt")
+	run(source("selected"), "excerpt.txt")
+	run(source("remixed"), "remix.txt")
+	run("", "-o", "published.txt", "sonnet.txt")
+	if read(t, filepath.Join(dir, "published.txt")) != source("complete") {
+		t.Fatal("wrong saved poem")
+	}
+	write("sonnet.txt", strings.Replace(source("sonnet"), "Sonnet 18", "Reading 1", 1))
+	run("", "-o", "published.txt", "sonnet.txt")
+	if read(t, filepath.Join(dir, "published.txt")) != strings.Replace(source("complete"), "Sonnet 18", "Reading 1", 1) {
+		t.Fatal("title edit did not reach the output")
+	}
+	marked := source("stanzas")
+	_, part, ok := strings.Cut(marked, "#START stanza-2 OMIT")
+	lines, _, end := strings.Cut(part, "#END stanza-2 OMIT")
+	if !ok || !end || !strings.Contains(read(t, "docs/cookbook.md"), "#START stanza-2 OMIT"+lines+"#END stanza-2 OMIT") {
+		t.Fatal("stanza excerpt differs from source")
+	}
+	write("stanzas.txt", strings.ReplaceAll(marked, "stanza-2 OMIT", "stanza-2"))
+	run(strings.Replace(source("remixed"), lines, "\n#START stanza-2"+lines+"#END stanza-2\n", 1), "remix.txt")
 }
 
 func TestRegionMarkers(t *testing.T) {
@@ -206,7 +267,18 @@ type guideTransport struct{}
 func (guideTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	r := &http.Response{Request: req, Header: make(http.Header), StatusCode: 200}
 	var body string
+	const poems = "https://raw.githubusercontent.com/tedla-brandsema/examples/09ac204cfe3066571ed3d2cc659c1a87a1ba9caf/yoink/1_local/data/"
 	switch req.URL.String() {
+	case poems + "sonnet-18-quatrains.txt", poems + "sonnet-18-rhyming-couplet.txt":
+		file := "quatrains.txt"
+		if strings.HasSuffix(req.URL.Path, "couplet.txt") {
+			file = "couplet.txt"
+		}
+		data, err := os.ReadFile(filepath.Join("../examples/sonnet", file))
+		if err != nil {
+			return nil, err
+		}
+		body = string(data)
 	case "https://docs.example.invalid/latest":
 		r.StatusCode = 302
 		r.Header.Set("Location", "/v2/section.txt")
@@ -225,6 +297,19 @@ func TestRemoteSection(t *testing.T) {
 	old := http.DefaultClient
 	defer func() { http.DefaultClient = old }()
 	http.DefaultClient = &http.Client{Transport: guideTransport{}}
+	const remote = "../examples/sonnet/remote.txt"
+	poem := read(t, remote)
+	const local = ".yoink quatrains.txt"
+	lines := strings.Split(poem, "\n")
+	if len(lines) < 6 || !strings.HasPrefix(lines[3], ".yoink https://") || !strings.HasPrefix(lines[5], ".yoink https://") {
+		t.Fatal("expected two remote includes")
+	}
+	for _, input := range []string{poem, strings.Replace(poem, lines[3], local, 1)} {
+		text, err := yoink.Parse(t.Context(), strings.NewReader(input), remote)
+		if err != nil || text+"\n" != read(t, "../examples/sonnet/complete.txt") {
+			t.Fatalf("remote poem: %q, %v", text, err)
+		}
+	}
 	const name = "../testdata/guide/mixed.txt"
 	src := strings.NewReader(read(t, name))
 	got, err := yoink.ParseWithOptions(t.Context(), src, name, yoink.Options{MaxDepth: 2})

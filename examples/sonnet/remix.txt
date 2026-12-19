@@ -1,0 +1,10 @@
+Sonnet 18: Shall I compare thee to a summer’s day?
+By William Shakespeare
+
+.yoink stanzas.txt /START stanza-2/,/END stanza-2/
+
+.yoink couplet.txt
+
+.yoink stanzas.txt /START stanza-3/,/END stanza-3/
+
+.yoink stanzas.txt /START stanza-1/,/END stanza-1/

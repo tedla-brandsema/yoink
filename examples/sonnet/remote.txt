@@ -1,0 +1,6 @@
+Sonnet 18: Shall I compare thee to a summer’s day?
+By William Shakespeare
+
+.yoink https://raw.githubusercontent.com/tedla-brandsema/examples/09ac204cfe3066571ed3d2cc659c1a87a1ba9caf/yoink/1_local/data/sonnet-18-quatrains.txt
+
+.yoink https://raw.githubusercontent.com/tedla-brandsema/examples/09ac204cfe3066571ed3d2cc659c1a87a1ba9caf/yoink/1_local/data/sonnet-18-rhyming-couplet.txt

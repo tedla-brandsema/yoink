@@ -11,6 +11,7 @@ separately if your consumer needs valid HTML, JSON or another structured format.
 
 | I want to… | Start here |
 | --- | --- |
+| Assemble a document from local files and publish it | [Sonnet 18](cookbook.md#assemble-a-document-from-two-files) |
 | See what changes when I follow another include | [Learn](learn.md) |
 | Look up addresses, CLI flags, Go options and errors | [Reference](reference.md) |
 | Extract a passage, reuse remote content or add a command | [Cookbook](cookbook.md) |

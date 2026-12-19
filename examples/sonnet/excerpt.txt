@@ -1,0 +1,3 @@
+From Sonnet 18
+
+.yoink quatrains.txt 6,9

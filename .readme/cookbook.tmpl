@@ -1,23 +1,173 @@
 <!-- Generated from .readme/cookbook.tmpl with Yoink. Run go test ./docs -run TestPublishedPages -update. -->
 # Cookbook
 
-Run these recipes from the repository root with Go 1.24.4 or newer.
+Start with the three files below or jump to [embedding Yoink in Go](#compose-a-file-in-go),
+[remote files](#include-a-remote-section), [extracting a passage](#select-a-passage),
+[reordering stanzas](#rearrange-lines-without-changing-the-source),
+[quoting source code](#quote-named-regions-from-source-code) or
+[custom commands](#add-a-command).
+
+## Assemble a document from two files
+
+Suppose you want to publish Shakespeare’s *Sonnet 18* in full and also quote
+parts of it elsewhere. Keep the verses in two files. Let each document
+choose the passages and the order in which they appear.
+
+Open [examples/sonnet](../examples/sonnet/). The files are ready to use.
+To follow along in your own directory, save the next three blocks under
+the indicated names, side by side.
+
+**[quatrains.txt](../examples/sonnet/quatrains.txt)** contains the first twelve lines.
+
+```text
+.yoink ../examples/sonnet/quatrains.txt
+```
+
+**[couplet.txt](../examples/sonnet/couplet.txt)** contains the closing two.
+
+```text
+.yoink ../examples/sonnet/couplet.txt
+```
+
+**[sonnet.txt](../examples/sonnet/sonnet.txt)** is the root document. It owns
+the title, the byline and the spacing between sections.
+
+```text
+.yoink ../examples/sonnet/sonnet.txt
+```
+
+With [Yoink installed](../README.md#install), run this beside the three files.
+
+```sh
+yoink sonnet.txt
+```
+
+Alternatively, run `go run ./cmd/yoink examples/sonnet/sonnet.txt` from
+the repository root. Yoink resolves both paths relative to `sonnet.txt`.
+It replaces each command with the contents of the named file.
+
+```text
+.yoink ../examples/sonnet/complete.txt
+```
+
+## Write a composed document
+
+Save the result separately so that the next build can still read the
+original commands.
+
+```sh
+yoink -o published.txt sonnet.txt
+```
+
+Change the title in `sonnet.txt` and run the command again. The new
+title appears in `published.txt`. Both source files still contain just the
+poem. An existing output file is overwritten on a successful composition.
+
+## Compose a file in Go
+
+Use the library when the finished text belongs in your application.
+The [complete program](../examples/sonnet/main.go) opens the root file
+and passes its name alongside the reader. The reader supplies the text.
+The name tells Yoink where to look for the other two files.
+
+```go
+.yoink ../examples/sonnet/main.go
+```
+
+Run `go run ./examples/sonnet` from the repository root for the same
+poem. To use the program in your own Go module, [install the library](../README.md#install),
+save the code as `main.go` and run `go run main.go sonnet.txt` beside your
+files. The optional argument lets you use the following recipes unchanged.
+
+## Include a remote section
+
+If someone else maintains the verses, replace either local path with
+an HTTPS URL. The [remote version](../examples/sonnet/remote.txt)
+fetches both parts from a pinned revision of the original examples.
+
+```text
+.yoink ../examples/sonnet/remote.txt
+```
+
+With network access, run `yoink remote.txt` beside the file or use the Go program from the repository root.
+
+```sh
+go run ./examples/sonnet examples/sonnet/remote.txt
+```
+
+The result is the same fourteen lines and heading. To keep the opening
+verses local and fetch only the couplet, change the first command back to
+`.yoink quatrains.txt`. The Go program stays the same.
+
+For nested remote files, the final URL after redirects determines the base
+for child paths. See [source locations](reference.md#depth-and-source-locations)
+and [access considerations](reference.md#composition-and-resource-boundaries).
 
 ## Select a passage
 
-The [team log](../testdata/guide/log.txt) contains unpublished lines outside
-the region bounded by `BEGIN OMIT` and `END OMIT`. To extract just the
-published item, pipe one instruction to the CLI.
+Back in `examples/sonnet/`, you need the second quatrain for a reading sheet. Save
+[excerpt.txt](../examples/sonnet/excerpt.txt) beside the original files.
 
-```sh
-printf '%s\n' '.yoink testdata/guide/log.txt /BEGIN/,/END/' | go run ./cmd/yoink
+```text
+.yoink ../examples/sonnet/excerpt.txt
 ```
 
-The result is `Faster imports.` The address includes both marker lines.
-The suffix `OMIT` removes them. A space after `OMIT` would keep the line.
-For an excerpt with no markers, use line numbers such as `2,4`.
-To rearrange excerpts, put separate commands in the desired output order.
-See the [address reference](reference.md#directives-and-addresses).
+```sh
+yoink excerpt.txt
+```
+
+The first quatrain occupies lines 1 through 4. The blank line counts as
+line 5. The address `6,9` includes both endpoints.
+
+```text
+.yoink ../examples/sonnet/selected.txt
+```
+
+If the source gains a preface, those line numbers will point at the wrong
+passage. Use named regions when the source is likely to change.
+
+## Rearrange lines without changing the source
+
+For a classroom exercise, put the second quatrain first, insert the
+couplet, then read the third and first quatrains. Keep the original poem
+in order and make the reading order a property of the exercise.
+
+Open [stanzas.txt](../examples/sonnet/stanzas.txt), a copy of the quatrains
+with a pair of unique markers around each one. The second looks like this.
+
+```text
+#START stanza-2 OMIT
+Sometime too hot the eye of heaven shines,
+And often is his gold complexion dimm'd;
+And every fair from fair sometime declines,
+By chance or nature’s changing course untrimm'd;
+#END stanza-2 OMIT
+```
+
+The [exercise file](../examples/sonnet/remix.txt) selects the passages
+in reading order.
+
+```text
+.yoink ../examples/sonnet/remix.txt
+```
+
+```sh
+yoink remix.txt
+```
+
+Read `/START stanza-2/,/END stanza-2/` as two searches. The first finds
+the opening marker. The comma starts the second search after that match.
+Yoink rounds the selection out to full lines, including both markers.
+It then removes lines ending exactly in `OMIT`. That is why neither the
+`#` prefix nor the `OMIT` suffix appears in the address.
+
+```text
+.yoink ../examples/sonnet/remixed.txt
+```
+
+Remove ` OMIT` from the two markers around stanza 2 and run the same file.
+Both marker lines now appear around the opening verse. A space after
+`OMIT` also keeps the line. See the [address reference](reference.md#directives-and-addresses).
 
 ## Quote named regions from source code
 
@@ -43,7 +193,7 @@ in the opposite order.
 .yoink ../testdata/guide/regions.txt
 ```
 
-Run the root document from the checkout.
+Run this recipe from the repository root.
 
 ```sh
 go run ./cmd/yoink testdata/guide/regions.txt
@@ -59,58 +209,46 @@ prefix. Then it removes lines ending in `OMIT`. Remove that suffix from
 both worker comments and those comments appear around the constant.
 The addresses still match because they never depended on the suffix.
 
-## Rearrange lines without changing the source
-
-To move the last line to the top, request lines three and one in that order.
-The second line of the report contains a command. Neither selection includes it.
+This cookbook uses the same technique. Open its [template](../.readme/cookbook.tmpl)
+and find the two `.yoink` lines that select the constants. They read the
+actual Go file when you rebuild the page. To preview the result without
+overwriting the cookbook, run this from the repository root.
 
 ```sh
-printf '%s\n' '.yoink testdata/guide/report.txt 3' '.yoink testdata/guide/report.txt 1' | go run ./cmd/yoink
+go run ./cmd/yoink .readme/cookbook.tmpl
 ```
-
-```text
-.yoink ../testdata/guide/reordered.txt
-```
-
-## Write a composed document
-
-Run `go run ./cmd/yoink -depth all -o release.txt testdata/guide/report.txt`
-to create or overwrite `release.txt`. Its bytes should match the
-[expanded report](../testdata/guide/expanded.txt). Supplying the input filename
-preserves the base directory for relative paths. Piping that same report
-from a different directory can change which files are found.
-
-## Include a remote section
-
-The [mixed document](../testdata/guide/mixed.txt) combines a local selection
-with an HTTP include. The URL is a fixture served only by the test.
-
-```text
-.yoink ../testdata/guide/mixed.txt
-```
-
-The guide test substitutes an in-memory HTTP transport. The request redirects
-to `/v2/section.txt`, which includes `detail.txt`. At depth two the child
-comes from `/v2/detail.txt`. The two lines of output are `Faster imports.` followed by `Remote detail.`
-
-Run `go test ./docs -run TestRemoteSection -v` to follow the example offline.
-For a real application, choose trusted targets and set a deadline. See
-[source locations](reference.md#depth-and-source-locations).
 
 ## Add a command
 
-Use a function for a stateless greeting. Use a shared parser instance for
-an aggregate count. Run `go run ./examples/commands`.
+A welcome letter needs a personalized greeting and a count of the lines
+marked for review. In [welcome.txt](../examples/commands/welcome.txt),
+`.hello` takes a name and each `.count` marks its own position.
+
+```text
+.yoink ../examples/commands/welcome.txt
+```
+
+The stock CLI has no registration for these names. Register them before
+calling `yoink.Parse` in [your program](../examples/commands/main.go).
+The greeting needs only the current line. The counter needs one instance
+shared by every invocation in the document.
 
 ```go
 .yoink ../examples/commands/main.go
+```
+
+Run the program from the repository root.
+
+```sh
+go run ./examples/commands
 ```
 
 ```text
 .yoink ../testdata/guide/commands.txt
 ```
 
-Both callbacks can run concurrently. The atomic counter protects the total,
+Change Ada to your own name and add a third `.count` line. The greeting
+changes and the final total becomes three. Both callbacks can run concurrently. The atomic counter protects the total,
 but an increment cannot tell you which command came first in the document.
 The example prints source positions inside the callbacks and reads the
 total after parsing returns. The [execution model](architecture.md) explains

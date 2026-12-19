@@ -1,0 +1,6 @@
+Sonnet 18: Shall I compare thee to a summer’s day?
+By William Shakespeare
+
+.yoink quatrains.txt
+
+.yoink couplet.txt
