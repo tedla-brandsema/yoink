@@ -1,4 +1,4 @@
-// Run from the repository root with go run ./examples/sonnet.
+// Run with go run sonnet.go sonnet.txt beside the downloaded files.
 package main
 
 import (

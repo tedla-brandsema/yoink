@@ -1,43 +1,40 @@
 # Yoink overview
 
-Keep a release note in one file and include it in several reports. A line
-beginning with `.yoink` tells Yoink which file to read and, optionally,
-which passage to insert. Everything around that line stays in place.
+Yoink lets you maintain shared content in one place and reuse it across
+multiple documents. It works with text from local files and URLs and
+is available as a command-line tool and a Go library.
 
-Start with the **CLI** for a build step or a **Go call** when the application
-needs to set limits, cancel work or register commands. Both use the same
-composition rules. Yoink treats markup as text. Validate the finished document
-separately if your consumer needs valid HTML, JSON or another structured format.
+## Introduction
 
-| I want to… | Start here |
-| --- | --- |
-| Assemble a document from local files and publish it | [Sonnet 18](cookbook.md#assemble-a-document-from-two-files) |
-| See what changes when I follow another include | [Learn](learn.md) |
-| Look up addresses, CLI flags, Go options and errors | [Reference](reference.md) |
-| Extract a passage, reuse remote content or add a command | [Cookbook](cookbook.md) |
-| Understand how parsers, source loading and scheduling fit together | [Architecture](architecture.md) |
+When several documents share the same content, a single correction
+can mean tracking down every copy. Miss one and the documents disagree.
+The more places you reuse the material, the harder it becomes to know
+which version to trust.
 
-## Why line-based composition?
+With Yoink, the content stays where you maintain it. Each document
+refers to the original and specifies how much to include. One can use
+an entire file while another quotes a few lines. Each keeps its own
+structure, formatting and explanation around the shared text.
 
-Yoink grew out of the Go Present tool. The original goal was to reuse
-Present's file and address syntax outside slide decks. That required
-keeping the output format under the author's control, running independent
-commands concurrently and accepting HTTP sources alongside local files.
-Those choices let a Markdown release note and a plain-text report share
-the same input without either document adopting a new rendering format.
+You make the correction once. Yoink reads the source each time it
+generates a document. Include that step in your build and every
+document you rebuild picks up the correction.
 
-## Choose the stopping point
+The way you organize the source material can also differ from the way
+you present it. Authors can maintain sections independently and combine
+them in different orders for different audiences.
 
-Use the default when you want to show an example containing a literal
-command. Choose a finite depth when you know the document structure. Use
-`-depth all` for a trusted tree of unknown depth, with [resource limits](reference.md#shared-resource-budgets)
-and cycle detection. Review the [access implications](reference.md#composition-and-resource-boundaries)
-before processing content supplied by others.
+## Where to go next
 
-## Try a larger document
+- **[Quickstart](learn.md)**. Try Yoink by generating a README from a
+  runnable example. Change the code and see how the snippet stays in sync.
+- **[Architecture](architecture.md)**. See how Yoink finds its inputs,
+  reads them concurrently and preserves their order.
+- **[Cookbook](cookbook.md)**. See how to [update two documents with one edit](cookbook.md#update-two-documents-with-one-edit),
+  follow nested includes or add your own command.
+- **[API reference](reference.md)**. Look up command-line flags, selection
+  syntax, Go functions, errors and resource limits.
+- **[Installation](installation.md)**. Get the executable for your system
+  or [use the library in a Go application](cookbook.md#compose-a-file-in-go).
 
-Once you have run the lesson, try the [multi-section fixture](../testdata/recursive/README.md).
-It reuses the same source three times. Compare depth two with depth three to
-see which of the three passages needs the extra level.
-
-[Installation](../README.md#install) · [Go API](https://pkg.go.dev/github.com/tedla-brandsema/yoink@v0.2.0) · [Release history](../CHANGELOG.md)
+[Go package documentation](https://pkg.go.dev/github.com/tedla-brandsema/yoink@v0.2.0) · [Release history](../CHANGELOG.md)

@@ -1,4 +1,4 @@
-// Run from the repository root with go run ./examples/compose.
+// Run with go run compose.go report.txt beside the downloaded files.
 package main
 
 import (
@@ -11,7 +11,10 @@ import (
 )
 
 func main() {
-	const name = "testdata/guide/report.txt"
+	name := "testdata/guide/report.txt"
+	if len(os.Args) > 1 {
+		name = os.Args[1]
+	}
 	file, err := os.Open(name)
 	if err != nil {
 		log.Fatal(err)

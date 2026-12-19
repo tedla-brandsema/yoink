@@ -1,4 +1,4 @@
-// Run from the repository root with go run ./examples/commands.
+// Run with go run commands.go welcome.txt beside the downloaded files.
 package main
 
 import (
@@ -26,7 +26,10 @@ func main() {
 	})
 	c := new(counter)
 	yoink.RegisterParser("count", c)
-	const name = "examples/commands/welcome.txt"
+	name := "examples/commands/welcome.txt"
+	if len(os.Args) > 1 {
+		name = os.Args[1]
+	}
 	input, err := os.Open(name)
 	if err != nil {
 		log.Fatal(err)

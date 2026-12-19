@@ -1,14 +1,52 @@
 # Yoink architecture
 
-Yoink is a line-oriented document composition library with a small command-line
-front end. The document determines **where** text belongs. A command parser
-determines **what** goes there. This separation lets parsers read unrelated
-sources concurrently while the library preserves the author's ordering.
+Yoink can read several sources at once. It preserves the order of the
+document even when the last source finishes first.
 
-The unit of work is a complete line. A command in column one occupies a
-position in the document and can produce any number of lines. Yoink treats
-the surrounding text as opaque. The application owns the syntax of the
-finished document and decides whether its sources are trusted.
+## Introduction
+
+Imagine a report that opens with a summary from a web server and ends
+with figures from a local file. The figures might arrive first. If
+Yoink appended each result as it arrived, the order of the report
+would depend on the speed of the network.
+
+Instead, the parser remembers each command's position in the document.
+The command supplies the text for that position. This separation also
+lets Go applications [define commands](cookbook.md#add-a-command)
+that compute text instead of reading it from a file.
+
+The same rule applies when an included section contains its own
+commands. Yoink reserves positions within the section before it
+assembles the whole document.
+
+## How a function reaches the README
+
+In the [Quickstart](learn.md), the command-line tool reads `README.tmpl`
+and writes the finished document to `README.md`. The template contains
+this line inside a Markdown code block.
+
+```text
+.yoink examples/slug.go /^func Slug\(/,/^}/
+```
+
+1. The command-line tool opens `README.tmpl`. It passes both the text
+   and the template's name to the library. The name tells the library
+   which folder to search for included files.
+2. The parser sees `.yoink` at the start of a line. It keeps that line's
+   position between the Markdown backticks while the include is being read.
+3. The built-in command opens `examples/slug.go` relative to the template.
+   It takes the lines from `func Slug(` through the first closing brace in
+   column one. The surrounding program stays in the source file.
+4. The library returns the assembled text. Only then does the CLI open
+   `README.md` for writing. The output path is relative to the folder
+   where you ran the command.
+
+Move the template to `templates/README.tmpl` and the include must point
+up one folder to `../examples/slug.go`. The output stays put if you run
+the command from the same folder. A missing input stops composition
+before the output opens. An existing README can therefore survive a
+failed run with its old contents. A failure during writing can leave a
+partial file. See [output behavior](reference.md#command-line).
 
 ## Library and command line
 
@@ -34,8 +72,12 @@ whole process. See the [command recipe](cookbook.md#add-a-command).
 
 [Option normalization](../options.go) chooses the execution path. Depth
 controls which commands are eligible for expansion. Budgets control how
-much work the whole composition can do. A flat document can use either
-execution path.
+much work the whole composition can do.
+
+These decisions are independent. If a Go application needs only
+one level of includes but must cap the size of the result, it can set
+`MaxOutputBytes` without increasing `MaxDepth`. This selects the
+budgeted composer while leaving nested directives as text.
 
 | | Flat parser | Budgeted composer |
 | --- | --- | --- |
@@ -53,13 +95,19 @@ parents waiting for a free slot.
 
 ![The coordinator reserves positions A and B. B finishes first, but assembly follows A then B.](assets/composition.svg)
 
-The diagram shows why completion order is safe for placement but unsuitable
-for numbering sections. A counter incremented inside a parser records
-execution order. Use source positions or number the finished output.
+In the diagram, think of `intro.txt` as the summary at the top of the
+report and `notes.txt` as the figures at the bottom. The worker reading
+the figures finishes first. Its result goes into the second position,
+so the reader still sees the summary first.
+
+This matters when numbering sections. A counter incremented inside
+a parser records execution order. Use source positions or number the
+finished output instead.
 
 ## Which results can create more work?
 
-The [source loader](../source.go) retains the location of each included
+During recursive expansion, the [source loader](../source.go) retains
+the location of each included
 document. Relative paths resolve from that source. For HTTP redirects the
 final URL supplies the base. The [address evaluator](../args.go) selects a
 byte range. The loader rounds it to complete lines, filters lines ending in
@@ -70,18 +118,22 @@ always yields final text, even when it returns a line starting with
 `.yoink`. Replacing the built-in parser under the same name also replaces
 its ability to introduce child documents.
 
-In the [release notes lesson](learn.md), the selection excludes two
+In the [release notes example](cookbook.md#build-release-notes-with-nested-includes), the selection excludes two
 directives for missing files. Neither consumes an operation. Reading the
 full source still counts against the [shared input budget](reference.md#shared-resource-budgets).
 
 ## Reuse and cycles
 
-Unlimited expansion checks the active chain of ancestors. The identity
-includes the source, resolution base, selected range, content and filtering
-mode. Two independent branches may reuse a passage. Even a source that
-includes a different part of itself can terminate. A global visited set
-would reject these valid compositions. With finite depth the boundary
-itself stops expansion. See [cycle rules](reference.md#repeated-sources-and-cycles).
+A handbook can quote the same disclaimer in two chapters. Both
+inclusions are legitimate because neither depends on the other.
+If the disclaimer includes itself, however, following its directives
+could go on forever.
+
+At `-depth all`, Yoink checks each new selection against the selections
+that led to it. A repetition on that path signals a cycle. Selecting
+a different passage in the same file can still finish if that passage
+contains no further directives. With a fixed depth, expansion stops
+at the requested level. See [cycle detection](reference.md#repeated-sources-and-cycles).
 
 ## Completion and failure
 

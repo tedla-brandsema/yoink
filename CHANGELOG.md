@@ -6,19 +6,21 @@ All notable changes to Yoink will be documented here. Releases use semantic vers
 
 ### Added
 
-- A file-based Sonnet 18 cookbook with local and HTTPS sources, a Go program,
-  passage selection and a reordered reading. Custom commands now read an editable file.
-
-- Illustrated guides to flat and recursive inclusion, source ordering and
-  address selection, with shared CLI and Go fixtures.
-- A checked recipe for rearranging named regions of a Go source file.
-- A package and execution overview with a checked mixed local and remote example.
-- Offline checks for published examples, local documentation links and SVGs.
+- A Quickstart that generates a README from a runnable Go example and
+  shows how to catch stale snippets.
+- An installation guide with downloads and checksums for v0.2.0 on Linux,
+  macOS and Windows.
+- A cookbook covering local and remote sources, passage selection, custom
+  Go commands, nested release notes and troubleshooting.
+- Diagrams of source paths, execution order and inclusion depth.
+- Offline checks for guide examples, command variants, local links and SVGs.
 
 ### Changed
 
-- The README template now uses versioned local files. The reference consolidates
-  CLI, Go, error, source resolution and budget rules.
+- The overview explains why shared content can be maintained once. The
+  walkthroughs for nested documents now live in the cookbook.
+- The API reference covers CLI and Go behavior, including path resolution,
+  error handling and resource limits.
 
 ## [0.2.0] - 2026-11-04
 

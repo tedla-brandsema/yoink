@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 328" role="img" aria-labelledby="title description">
+  <title id="title">Where does Yoink look for log.txt?</title>
+  <desc id="description">report.txt and log.txt share the working folder. The include in parts/changes.txt goes up one level to read log.txt.</desc>
+  <rect width="540" height="328" rx="18" fill="#f3f6fa"/>
+  <g font-family="sans-serif" fill="#183044">
+    <text x="24" y="38" font-weight="bold" font-size="24">Where does ../log.txt point?</text>
+    <path d="M40 89V194H72 M40 104H72 M40 149H72 M90 208V242H122" fill="none" stroke="#71889b" stroke-width="2.5"/>
+    <text x="25" y="78" font-size="20" font-weight="bold">Working folder</text>
+    <g font-family="monospace" font-size="21">
+      <text x="82" y="111">report.txt</text>
+      <rect x="72" y="128" width="116" height="39" rx="8" fill="#c5efe4"/>
+      <text x="82" y="156" fill="#035946">log.txt</text>
+      <text x="82" y="201">parts/</text>
+      <rect x="122" y="221" width="170" height="39" rx="8" fill="#16344a"/>
+      <text x="132" y="249" fill="#fff">changes.txt</text>
+    </g>
+    <path d="M292 241H334Q350 241 350 225V164Q350 148 334 148H205" stroke="#00785e" stroke-width="3" fill="none"/>
+    <path d="M197 148L213 139V157Z" fill="#00785e"/>
+    <text x="370" y="187" font-size="19" font-weight="bold" fill="#035946">Go up</text>
+    <text x="370" y="211" font-size="19" fill="#035946">one folder</text>
+    <text x="25" y="300" font-size="19">Start in parts/, where changes.txt lives.</text>
+  </g>
+</svg>
