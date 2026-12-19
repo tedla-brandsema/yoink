@@ -37,7 +37,7 @@ func TestPublishedPages(t *testing.T) {
 	}{
 		{"YOINKME.md", "../README.md", []string{guide + "expanded.txt"}},
 		{"learn.tmpl", "learn.md", []string{guide + "report.txt", guide + "parts/changes.txt", guide + "flat.txt", guide + "expanded.txt", "../examples/compose/main.go"}},
-		{"cookbook.tmpl", "cookbook.md", []string{guide + "reordered.txt", "../examples/commands/main.go", guide + "commands.txt"}},
+		{"cookbook.tmpl", "cookbook.md", []string{guide + "regions.txt", guide + "settings.go /START workers/,/END workers/", guide + "settings.go /START retries/,/END retries/", guide + "reordered.txt", guide + "mixed.txt", "../examples/commands/main.go", guide + "commands.txt"}},
 	} {
 		t.Run(p.target, func(t *testing.T) {
 			name := filepath.Join("..", ".readme", p.template)
@@ -86,6 +86,7 @@ func TestGuideCommands(t *testing.T) {
 		"learn.md":     {flat, two},
 		"cookbook.md": {
 			`printf '%s\n' '.yoink testdata/guide/log.txt /BEGIN/,/END/' | go run ./cmd/yoink`,
+			"go run ./cmd/yoink testdata/guide/regions.txt",
 			`printf '%s\n' '.yoink testdata/guide/report.txt 3' '.yoink testdata/guide/report.txt 1' | go run ./cmd/yoink`,
 		},
 	} {
@@ -139,6 +140,7 @@ func TestGuide(t *testing.T) {
 	}
 	run(".yoink testdata/guide/log.txt /BEGIN/,/END/\n", "Faster imports.\n", bin)
 	run(".yoink "+report+" 3\n.yoink "+report+" 1\n", read(t, "testdata/guide/reordered.txt"), bin)
+	run("", "const Workers = 8\nconst Retries = 3\n", bin, "testdata/guide/regions.txt")
 	dst := filepath.Join(t.TempDir(), "release.txt")
 	run("", "", bin, "-depth", "all", "-o", dst, report)
 	if read(t, dst) != expanded {
@@ -146,6 +148,25 @@ func TestGuide(t *testing.T) {
 	}
 	run("", expanded, "go", "run", "./examples/compose")
 	run("", read(t, "testdata/guide/commands.txt"), "go", "run", "./examples/commands")
+}
+
+func TestRegionMarkers(t *testing.T) {
+	src := read(t, "../testdata/guide/settings.go")
+	_, body, ok := strings.Cut(src, "// START workers OMIT")
+	snippet := strings.TrimSpace("// START workers OMIT" + body)
+	if !ok || !strings.Contains(read(t, "cookbook.md"), snippet) {
+		t.Fatal("worker excerpt differs from the cookbook")
+	}
+	dir := t.TempDir()
+	visible := strings.ReplaceAll(snippet, " OMIT", "")
+	if err := os.WriteFile(filepath.Join(dir, "settings.go"), []byte(visible), 0600); err != nil {
+		t.Fatal(err)
+	}
+	command, _, _ := strings.Cut(read(t, "../testdata/guide/regions.txt"), "\n")
+	got, err := yoink.Parse(t.Context(), strings.NewReader(command), filepath.Join(dir, "regions.txt"))
+	if err != nil || got != visible {
+		t.Fatalf("expected full comment lines, got %q, %v", got, err)
+	}
 }
 
 func TestFailurePaths(t *testing.T) {
@@ -204,9 +225,10 @@ func TestRemoteSection(t *testing.T) {
 	old := http.DefaultClient
 	defer func() { http.DefaultClient = old }()
 	http.DefaultClient = &http.Client{Transport: guideTransport{}}
-	src := strings.NewReader(".yoink https://docs.example.invalid/latest")
-	got, err := yoink.ParseWithOptions(t.Context(), src, "report.txt", yoink.Options{MaxDepth: 2})
-	if err != nil || got != "Remote detail." {
+	const name = "../testdata/guide/mixed.txt"
+	src := strings.NewReader(read(t, name))
+	got, err := yoink.ParseWithOptions(t.Context(), src, name, yoink.Options{MaxDepth: 2})
+	if err != nil || got != "Faster imports.\nRemote detail." {
 		t.Fatalf("got %q, %v", got, err)
 	}
 }
@@ -265,7 +287,7 @@ func TestLocalLinks(t *testing.T) {
 		}
 	}
 	t.Logf("%d relative links across %d pages including README", count, len(pages)+1)
-	for _, file := range []string{"assets/composition.svg", "assets/depth.svg"} {
+	for _, file := range []string{"assets/architecture.svg", "assets/composition.svg", "assets/depth.svg"} {
 		if !seen[filepath.Join(root, file)] {
 			t.Errorf("unlinked diagram %s", file)
 		}

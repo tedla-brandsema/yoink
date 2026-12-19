@@ -8,6 +8,8 @@ All notable changes to Yoink will be documented here. Releases use semantic vers
 
 - Illustrated guides to flat and recursive inclusion, source ordering and
   address selection, with shared CLI and Go fixtures.
+- A checked recipe for rearranging named regions of a Go source file.
+- A package and execution overview with a checked mixed local and remote example.
 - Offline checks for published examples, local documentation links and SVGs.
 
 ### Changed

@@ -32,8 +32,21 @@ The optional sam-style address applies to the target, before expansion.
 | `2,` | From line two to the end |
 | `/BEGIN/,/END/` | From the opening match through the closing match |
 
+The [address evaluator](../args.go) implements a subset of the
+[sam address language](https://plan9.io/sys/doc/sam/sam.html). Regular
+expressions use Go syntax with multiline anchors. In `/^BEGIN OMIT$/,/^END OMIT$/`
+the comma starts the second search at the end of the first match. A forward
+search can wrap to the start. Reverse regular expression search is unsupported.
+Use `\/` for a literal slash in a pattern. Whitespace between address tokens
+is folded to a single space.
+
+`+` and `-` move relative to a position. `$` denotes the end of the source.
+`#2` advances by two Unicode code points and `$-#1` steps back one from the end.
+The [address tests](../args_test.go) cover these offsets and invalid input.
+
 Matches round out to complete lines. Both marker lines remain unless they
-end exactly in `OMIT`. See [select a passage](cookbook.md#select-a-passage).
+end exactly in `OMIT`. In the source text, comment prefixes and marker
+names have no special meaning. See [quoting named regions](cookbook.md#quote-named-regions-from-source-code).
 The Go fragments below illustrate signatures and error handling. The
 [complete program](../examples/compose/main.go) runs from the repository root.
 

@@ -14,14 +14,16 @@ separately if your consumer needs valid HTML, JSON or another structured format.
 | See what changes when I follow another include | [Learn](learn.md) |
 | Look up addresses, CLI flags, Go options and errors | [Reference](reference.md) |
 | Extract a passage, reuse remote content or add a command | [Cookbook](cookbook.md) |
-| Understand why concurrent work preserves document order | [Architecture](architecture.md) |
+| Understand how parsers, source loading and scheduling fit together | [Architecture](architecture.md) |
 
 ## Why line-based composition?
 
-Yoink grew out of the Go Present tool. A build may need to assemble a config
-file, a Markdown page or plain text without choosing an HTML renderer.
-Yoink lets the parent document supply the surrounding syntax and lets
-independent commands fetch their sources concurrently.
+Yoink grew out of the Go Present tool. The original goal was to reuse
+Present's file and address syntax outside slide decks. That required
+keeping the output format under the author's control, running independent
+commands concurrently and accepting HTTP sources alongside local files.
+Those choices let a Markdown release note and a plain-text report share
+the same input without either document adopting a new rendering format.
 
 ## Choose the stopping point
 

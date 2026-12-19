@@ -14,10 +14,50 @@ printf '%s\n' '.yoink testdata/guide/log.txt /BEGIN/,/END/' | go run ./cmd/yoink
 ```
 
 The result is `Faster imports.` The address includes both marker lines.
-Their final word removes them. A space after `OMIT` would keep the line.
+The suffix `OMIT` removes them. A space after `OMIT` would keep the line.
 For an excerpt with no markers, use line numbers such as `2,4`.
 To rearrange excerpts, put separate commands in the desired output order.
 See the [address reference](reference.md#directives-and-addresses).
+
+## Quote named regions from source code
+
+Line numbers drift as a file grows. If you own the source, put stable,
+distinct names in ordinary comments. The [settings file](../testdata/guide/settings.go)
+declares retries first and workers second. The worker section looks like this.
+
+```go
+// START workers OMIT
+const Workers = 8
+
+// END workers OMIT
+```
+
+`START` and `END` are words we chose. The `//` prefix makes each marker
+a Go comment. A shell script could use `#`. The regular expressions only
+need to match the identifying part of each line.
+
+This [root document](../testdata/guide/regions.txt) quotes the two regions
+in the opposite order.
+
+```text
+.yoink ../testdata/guide/regions.txt
+```
+
+Run the root document from the checkout.
+
+```sh
+go run ./cmd/yoink testdata/guide/regions.txt
+```
+
+```go
+.yoink ../testdata/guide/settings.go /START workers/,/END workers/
+.yoink ../testdata/guide/settings.go /START retries/,/END retries/
+```
+
+Yoink first rounds each match out to whole lines, including the comment
+prefix. Then it removes lines ending in `OMIT`. Remove that suffix from
+both worker comments and those comments appear around the constant.
+The addresses still match because they never depended on the suffix.
 
 ## Rearrange lines without changing the source
 
@@ -42,11 +82,16 @@ from a different directory can change which files are found.
 
 ## Include a remote section
 
-A remote command uses the same address syntax as a local one. For example,
-`.yoink https://docs.example.invalid/latest` illustrates the URL form.
+The [mixed document](../testdata/guide/mixed.txt) combines a local selection
+with an HTTP include. The URL is a fixture served only by the test.
+
+```text
+.yoink ../testdata/guide/mixed.txt
+```
+
 The guide test substitutes an in-memory HTTP transport. The request redirects
 to `/v2/section.txt`, which includes `detail.txt`. At depth two the child
-comes from `/v2/detail.txt`. The output is `Remote detail.`
+comes from `/v2/detail.txt`. The two lines of output are `Faster imports.` followed by `Remote detail.`
 
 Run `go test ./docs -run TestRemoteSection -v` to follow the example offline.
 For a real application, choose trusted targets and set a deadline. See
@@ -70,6 +115,18 @@ but an increment cannot tell you which command came first in the document.
 The example prints source positions inside the callbacks and reads the
 total after parsing returns. The [execution model](architecture.md) explains
 why the labels are stable.
+
+## Read local files in a custom parser
+
+The built-in include opens its own file for each read. If you write a
+custom command, give concurrent calls independent file offsets. Sharing
+one buffered reader can interleave reads. Open and close a file per call
+or use independent sections of a shared `io.ReaderAt`.
+
+Repeated reads can exhaust file descriptors. Bound concurrent opens before
+opening the files and release each slot after closing its file. The built-in
+HTTP throttle does not cover custom I/O. Synchronize writes separately or
+defer them until the composition succeeds.
 
 ## Diagnose an unfinished report
 

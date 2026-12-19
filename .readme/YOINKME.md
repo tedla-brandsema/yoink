@@ -3,7 +3,8 @@
 
 Compose a document from local files, URLs or selected passages. Yoink replaces
 command lines in place, preserving document order even when reads finish out of
-order. It works on lines, so you control the validity of the resulting markup.
+order. Use the CLI for file inclusion or embed the Go library to
+[register your own commands](docs/cookbook.md#add-a-command). It works on lines, so you control the validity of the resulting markup.
 
 [![Tests](https://github.com/tedla-brandsema/yoink/actions/workflows/test.yml/badge.svg)](https://github.com/tedla-brandsema/yoink/actions/workflows/test.yml)
 
@@ -26,6 +27,10 @@ Remove `-depth 2` and the inner command stays in the output.
 
 For the CLI, run `go install github.com/tedla-brandsema/yoink/cmd/yoink@v0.2.0`.
 For a Go application, run `go get github.com/tedla-brandsema/yoink@v0.2.0` in your module.
+
+To build from a checkout, run `go build -o ./yoink ./cmd/yoink` and
+try `./yoink -depth 2 testdata/guide/report.txt`. Put the executable in a
+directory on your `PATH` to run it outside the checkout.
 
 ## Documentation
 

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 527" role="img" aria-labelledby="title description">
+  <title id="title">How Yoink composes a document</title>
+  <desc id="description">ParseWithOptions routes flat calls with no budget to Parse. Recursion or budgets select the composer. Both use a snapshot of registered parsers, preserving document order.</desc>
+  <style>
+    text { font: 18px sans-serif; fill:#183044; text-anchor:middle }
+    .label { font:bold 15px sans-serif; letter-spacing:1.4px; fill:#426073 }
+    .title { font:bold 27px sans-serif }
+    .code { font:bold 19px monospace }
+    .small { font:17px sans-serif }
+    .arrow { fill:none; stroke:#526d85; stroke-width:2.4; marker-end:url(#arrow) }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z" fill="#526d85"/>
+    </marker>
+  </defs>
+  <rect width="640" height="527" rx="18" fill="#f3f6fa"/>
+  <text x="30" y="36" class="label" style="text-anchor:start">YOINK  /  ARCHITECTURE</text>
+  <text x="30" y="74" class="title" style="text-anchor:start">How Yoink composes a document</text>
+  <rect x="30" y="99" width="580" height="80" rx="12" fill="#16344a" stroke="#16344a"/>
+  <text x="320" y="130" class="code" style="fill:#ffffff;">ParseWithOptions</text>
+  <text x="320" y="157" class="small" style="fill:#ffffff;">CLI or Go caller supplies the input and options</text>
+  <path class="arrow" d="M166 179V222"/>
+  <rect x="24" y="226" width="284" height="141" rx="12" fill="#dce8f9" stroke="#88a8da"/>
+  <text x="166" y="255" class="small">Flat, no budget</text>
+  <text x="166" y="286" class="code">Parse</text>
+  <text x="166" y="319">Line positions</text>
+  <text x="166" y="346" class="small">One task per command</text>
+  <path class="arrow" d="M166 367V413"/>
+  <path class="arrow" d="M474 179V222"/>
+  <rect x="332" y="226" width="284" height="141" rx="12" fill="#dce8f9" stroke="#88a8da"/>
+  <text x="474" y="255" class="small">Recursion or budget</text>
+  <text x="474" y="286" class="code">Composer</text>
+  <text x="474" y="319">Output tree</text>
+  <text x="474" y="346" class="small">Queue and worker pool</text>
+  <path class="arrow" d="M474 367V413"/>
+  <rect x="30" y="417" width="580" height="86" rx="12" fill="#d6f3eb" stroke="#4a9e8a"/>
+  <text x="320" y="452" class="code">Parser registry snapshot</text>
+  <text x="320" y="482" class="small">Built-in source loader or registered callback</text>
+</svg>
